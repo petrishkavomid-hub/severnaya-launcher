@@ -1,18 +1,15 @@
-const CURRENT_VERSION = "1.0.0";
+const CURRENT_VERSION = "1.0.1";
 
-// Конфиг ссылок (не обрезается при вставке)
-const TG_URL = "https://t.me" + "SevernayaRussiaMobile";
+const TG_URL = "https://t." + "me/SevernayaRussiaMobile";
 const REPO_PATH = "petrishkavomid-hub/" + "severnaya-launcher";
-const VERSION_URL = "https://githubusercontent.com" + REPO_PATH + "/main/version.json";
-const APK_URL = "https://github.com" + REPO_PATH + "/releases/latest/download/SevernayaRussia.apk";
+const VERSION_URL = "https://raw.githubusercontent." + "com/" + REPO_PATH + "/main/version.json";
+const APK_URL = "https://github." + "com/" + REPO_PATH + "/releases/latest/download/SevernayaRussia.apk";
 
-// Автоподстановка ссылок в кнопки
 document.getElementById("link-tg").href = TG_URL;
 document.getElementById("link-news-tg").href = TG_URL;
 document.getElementById("link-donate").href = TG_URL;
 document.getElementById("btn-force-update").href = APK_URL;
 
-// Принудительное обновление поверх старого лаунчера
 async function checkForceUpdate() {
   try {
     const res = await fetch(VERSION_URL + "?t=" + Date.now());
@@ -28,7 +25,6 @@ async function checkForceUpdate() {
 }
 checkForceUpdate();
 
-// Никнейм игрока
 const nickInput = document.getElementById("nick-input");
 const nickStatus = document.getElementById("nick-status");
 nickInput.value = localStorage.getItem("sr_nickname") || "";
@@ -48,7 +44,6 @@ function validateNick() {
 nickInput.addEventListener("input", validateNick);
 validateNick();
 
-// Копирование промокода #SEVER2027
 document.getElementById("btn-copy-promo").onclick = () => {
   navigator.clipboard?.writeText("#SEVER2027");
   const hint = document.getElementById("promo-hint");
@@ -56,7 +51,6 @@ document.getElementById("btn-copy-promo").onclick = () => {
   setTimeout(() => { hint.textContent = "Нажми, чтобы скопировать"; }, 2000);
 };
 
-// Настройки
 document.getElementById("btn-settings").onclick = () => {
   document.getElementById("settings-modal").classList.remove("hidden");
 };
@@ -64,7 +58,6 @@ document.getElementById("btn-close-set").onclick = () => {
   document.getElementById("settings-modal").classList.add("hidden");
 };
 
-// Проверка файлов игры
 const progWrap = document.getElementById("progress-wrap");
 const statusText = document.getElementById("status-text");
 const progressPct = document.getElementById("progress-pct");
@@ -99,7 +92,6 @@ document.getElementById("btn-recheck").onclick = () => {
   checkGameFiles();
 };
 
-// Переход в игру с авторазворотом в горизонтальный режим
 const gameScreen = document.getElementById("game-load-screen");
 const connectBox = document.getElementById("connect-box");
 const authBox = document.getElementById("auth-box");
@@ -164,7 +156,6 @@ document.getElementById("btn-exit-game").onclick = async () => {
   try { await screen.orientation?.lock("portrait"); } catch (e) {}
 };
 
-// Живой снег в лаунчере
 const canvas = document.getElementById("snowCanvas");
 const ctx = canvas.getContext("2d");
 let w = (canvas.width = window.innerWidth);
