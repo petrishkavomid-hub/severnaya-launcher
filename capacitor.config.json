@@ -1,0 +1,8 @@
+{
+  "appId": "com.stealth.severnaya",
+  "appName": "Северная Россия",
+  "webDir": "www",
+  "server": {
+    "androidScheme": "https"
+  }
+}
