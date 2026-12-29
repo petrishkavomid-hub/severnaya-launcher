@@ -1,4 +1,4 @@
-const CURRENT_VERSION = "1.0.1";
+const CURRENT_VERSION = "1.0.2";
 
 const TG_URL = "https://t." + "me/SevernayaRussiaMobile";
 const REPO_PATH = "petrishkavomid-hub/" + "severnaya-launcher";
