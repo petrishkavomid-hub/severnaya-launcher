@@ -21,9 +21,8 @@ body {
 .bg-layer {
   position: fixed;
   inset: 0;
-  background: radial-gradient(circle at 80% 10%, rgba(14, 165, 233, 0.25) 0%, transparent 50%),
-              radial-gradient(circle at 15% 85%, rgba(56, 189, 248, 0.18) 0%, transparent 55%),
-              linear-gradient(180deg, #071124 0%, #03060d 100%);
+  background: linear-gradient(180deg, rgba(4, 8, 18, 0.55) 0%, rgba(4, 8, 18, 0.72) 55%, rgba(3, 6, 14, 0.92) 100%),
+              url('bg_vert.png') center/cover no-repeat;
   z-index: 0;
 }
 
@@ -44,7 +43,7 @@ body {
   display: flex;
   flex-direction: column;
   justify-content: space-between;
-  padding: 28px 18px 22px;
+  padding: 32px 18px 22px;
 }
 
 .top-bar { display: flex; justify-content: space-between; align-items: center; }
@@ -54,14 +53,15 @@ body {
   width: 48px;
   height: 48px;
   border-radius: 14px;
-  border: 1.5px solid rgba(56, 189, 248, 0.6);
-  box-shadow: 0 0 20px rgba(56, 189, 248, 0.35);
+  border: 1.5px solid rgba(56, 189, 248, 0.7);
+  box-shadow: 0 0 20px rgba(56, 189, 248, 0.4);
   object-fit: cover;
 }
 
 .brand-name {
-  font-size: 20px;
+  font-size: 21px;
   font-weight: 900;
+  text-shadow: 0 2px 10px rgba(0, 0, 0, 0.8);
   background: linear-gradient(90deg, #ffffff 0%, #7dd3fc 100%);
   -webkit-background-clip: text;
   -webkit-text-fill-color: transparent;
@@ -74,8 +74,9 @@ body {
   height: 42px;
   padding: 0 14px;
   border-radius: 12px;
-  background: rgba(15, 23, 42, 0.85);
-  border: 1px solid rgba(56, 189, 248, 0.35);
+  background: rgba(10, 18, 34, 0.72);
+  backdrop-filter: blur(10px);
+  border: 1px solid rgba(56, 189, 248, 0.4);
   color: #e0f2fe;
   font-size: 14px;
   font-weight: 800;
@@ -85,16 +86,17 @@ body {
   justify-content: center;
 }
 
-.tg-btn { background: rgba(14, 165, 233, 0.2); color: #38bdf8; }
+.tg-btn { background: rgba(14, 165, 233, 0.25); color: #38bdf8; }
 
-.block { display: flex; flex-direction: column; gap: 10px; }
-.block-title { font-size: 13px; font-weight: 800; color: #94a3b8; text-transform: uppercase; letter-spacing: 1px; }
+.block { display: flex; flex-direction: column; gap: 8px; }
+.block-title { font-size: 12px; font-weight: 800; color: #cbd5e1; text-transform: uppercase; letter-spacing: 1.2px; text-shadow: 0 1px 6px #000; }
 
 .servers-list { display: flex; flex-direction: column; gap: 10px; }
 
 .server-card {
-  background: linear-gradient(135deg, rgba(15, 23, 42, 0.9) 0%, rgba(8, 15, 30, 0.95) 100%);
-  border: 1px solid rgba(148, 163, 184, 0.2);
+  background: rgba(10, 18, 34, 0.68);
+  backdrop-filter: blur(12px);
+  border: 1px solid rgba(148, 163, 184, 0.25);
   border-radius: 16px;
   padding: 14px 16px;
   display: flex;
@@ -104,7 +106,7 @@ body {
 
 .server-card.active {
   border-color: #38bdf8;
-  box-shadow: 0 0 22px rgba(56, 189, 248, 0.22);
+  box-shadow: 0 0 24px rgba(56, 189, 248, 0.28);
 }
 
 .server-card.locked { opacity: 0.55; }
@@ -114,13 +116,13 @@ body {
 .dot-off { width: 10px; height: 10px; border-radius: 50%; background: #64748b; }
 .srv-title { font-size: 16px; font-weight: 800; }
 
-.srv-bottom { display: flex; justify-content: space-between; align-items: center; font-size: 13px; color: #94a3b8; }
+.srv-bottom { display: flex; justify-content: space-between; align-items: center; font-size: 13px; color: #cbd5e1; }
 .srv-bottom b { color: #fff; }
 
 .x2-badge {
-  background: rgba(56, 189, 248, 0.16);
+  background: rgba(56, 189, 248, 0.2);
   color: #7dd3fc;
-  border: 1px solid rgba(56, 189, 248, 0.4);
+  border: 1px solid rgba(56, 189, 248, 0.45);
   padding: 3px 8px;
   border-radius: 8px;
   font-size: 11px;
@@ -137,26 +139,28 @@ body {
   display: flex;
   flex-direction: column;
   gap: 4px;
-  border: 1px solid rgba(56, 189, 248, 0.25);
+  backdrop-filter: blur(12px);
+  border: 1px solid rgba(56, 189, 248, 0.35);
 }
 
-.promo-item { background: linear-gradient(150deg, rgba(251, 191, 36, 0.16), rgba(15, 23, 42, 0.9)); border-color: rgba(251, 191, 36, 0.4); }
-.tg-item { background: linear-gradient(150deg, rgba(14, 165, 233, 0.2), rgba(15, 23, 42, 0.9)); }
+.promo-item { background: rgba(251, 191, 36, 0.16); border-color: rgba(251, 191, 36, 0.5); }
+.tg-item { background: rgba(14, 165, 233, 0.18); }
 
 .news-badge { font-size: 9px; font-weight: 900; letter-spacing: 1px; color: #38bdf8; }
 .promo-item .news-badge { color: #fbbf24; }
 .news-head { font-size: 15px; font-weight: 900; }
-.news-sub { font-size: 11px; color: #94a3b8; }
+.news-sub { font-size: 11px; color: #cbd5e1; }
 
 .bottom-panel { display: flex; flex-direction: column; gap: 10px; }
 
 .nick-bar {
   display: flex;
   align-items: center;
-  background: rgba(15, 23, 42, 0.9);
-  border: 1px solid rgba(56, 189, 248, 0.4);
+  background: rgba(10, 18, 34, 0.78);
+  backdrop-filter: blur(12px);
+  border: 1px solid rgba(56, 189, 248, 0.45);
   border-radius: 14px;
-  padding: 4px 12px;
+  padding: 4px 14px;
 }
 
 .nick-bar input {
@@ -175,8 +179,8 @@ body {
 .nick-badge { font-size: 11px; font-weight: 800; color: #38bdf8; }
 
 .progress-wrap { display: flex; flex-direction: column; gap: 5px; }
-.prog-row { display: flex; justify-content: space-between; font-size: 12px; font-weight: 700; color: #cbd5e1; }
-.prog-track { width: 100%; height: 8px; background: #0f172a; border-radius: 6px; overflow: hidden; }
+.prog-row { display: flex; justify-content: space-between; font-size: 12px; font-weight: 700; color: #e2e8f0; }
+.prog-track { width: 100%; height: 8px; background: rgba(15, 23, 42, 0.8); border-radius: 6px; overflow: hidden; }
 .prog-fill { width: 0%; height: 100%; background: linear-gradient(90deg, #0284c7, #38bdf8); transition: width 0.2s; }
 
 .play-btn {
@@ -186,10 +190,10 @@ body {
   border-radius: 16px;
   background: linear-gradient(135deg, #0284c7 0%, #38bdf8 100%);
   color: #030712;
-  font-size: 16px;
+  font-size: 17px;
   font-weight: 900;
-  letter-spacing: 1px;
-  box-shadow: 0 6px 24px rgba(56, 189, 248, 0.4);
+  letter-spacing: 0.5px;
+  box-shadow: 0 6px 26px rgba(56, 189, 248, 0.45);
   text-decoration: none;
   text-align: center;
 }
@@ -203,9 +207,10 @@ body {
   font-weight: 700;
   text-decoration: none;
   padding: 4px;
+  text-shadow: 0 1px 6px #000;
 }
 
-/* Экран загрузки игры (разворот на весь экран) */
+/* Экран загрузки игры (горизонтальный фон BMW + CRMP окно регистрации) */
 .game-screen {
   position: fixed;
   inset: 0;
@@ -216,7 +221,8 @@ body {
 .game-bg {
   position: absolute;
   inset: 0;
-  background: radial-gradient(circle at center, rgba(14, 165, 233, 0.22) 0%, #02050c 75%);
+  background: linear-gradient(180deg, rgba(2, 6, 14, 0.45) 0%, rgba(2, 6, 14, 0.75) 100%),
+              url('bg_horiz.png') center/cover no-repeat;
 }
 
 .game-overlay {
@@ -224,7 +230,7 @@ body {
   z-index: 2;
   width: 100%;
   height: 100%;
-  padding: 20px;
+  padding: 18px 28px;
   display: flex;
   flex-direction: column;
   justify-content: space-between;
@@ -232,40 +238,46 @@ body {
 }
 
 .game-header { width: 100%; display: flex; justify-content: space-between; align-items: center; }
-.game-logo { font-size: 16px; font-weight: 900; color: #38bdf8; }
-.exit-btn { background: rgba(244, 63, 94, 0.2); border: 1px solid #f43f5e; color: #fda4af; padding: 6px 12px; border-radius: 10px; font-weight: 700; }
+.game-logo { font-size: 16px; font-weight: 900; color: #38bdf8; text-shadow: 0 2px 8px #000; }
+.exit-btn { background: rgba(244, 63, 94, 0.25); backdrop-filter: blur(8px); border: 1px solid #f43f5e; color: #fda4af; padding: 6px 14px; border-radius: 10px; font-weight: 700; }
 
-.connect-box { display: flex; flex-direction: column; align-items: center; gap: 14px; width: 100%; max-width: 340px; margin: auto; }
+.connect-box { display: flex; flex-direction: column; align-items: center; gap: 12px; width: 100%; max-width: 420px; margin: auto; }
 .loader-ring {
-  width: 48px; height: 48px; border-radius: 50%;
-  border: 4px solid rgba(56, 189, 248, 0.2);
+  width: 46px; height: 46px; border-radius: 50%;
+  border: 4px solid rgba(56, 189, 248, 0.25);
   border-top-color: #38bdf8;
   animation: spin 0.9s linear infinite;
 }
 @keyframes spin { to { transform: rotate(360deg); } }
-.connect-log { font-size: 14px; font-weight: 700; color: #e0f2fe; text-align: center; }
-.game-prog-track { width: 100%; height: 8px; background: #0f172a; border-radius: 6px; overflow: hidden; }
+.connect-log { font-size: 15px; font-weight: 800; color: #f8fafc; text-align: center; text-shadow: 0 2px 8px #000; }
+.game-prog-track { width: 100%; height: 8px; background: rgba(15, 23, 42, 0.85); border-radius: 6px; overflow: hidden; }
 .game-prog-fill { width: 0%; height: 100%; background: #38bdf8; transition: width 0.25s; }
 
+/* Диалоговое окно регистрации в стиле CRMP */
 .auth-box {
-  background: rgba(11, 20, 36, 0.95);
-  border: 1px solid rgba(56, 189, 248, 0.45);
-  border-radius: 18px;
-  padding: 20px;
+  background: rgba(8, 14, 26, 0.86);
+  backdrop-filter: blur(14px);
+  border: 1px solid rgba(56, 189, 248, 0.5);
+  box-shadow: 0 12px 40px rgba(0, 0, 0, 0.75);
+  border-radius: 16px;
+  padding: 18px 24px;
   width: 100%;
-  max-width: 340px;
+  max-width: 440px;
   margin: auto;
   display: flex;
   flex-direction: column;
-  gap: 12px;
-  text-align: center;
+  gap: 10px;
+  text-align: left;
 }
 
+.auth-box h3 { color: #38bdf8; font-size: 17px; font-weight: 900; }
+.auth-box p { font-size: 12px; color: #cbd5e1; line-height: 1.4; }
+
 .auth-box input {
-  padding: 12px;
+  padding: 10px 12px;
   border-radius: 10px;
-  background: #040812;
-  border: 1px solid rgba(56, 189, 248, 0.4);
+  background: rgba(3, 7, 16, 0.85);
+  border: 1px solid rgba(56, 189, 248, 0.45);
   color: #fff;
   font-size: 14px;
   user-select: text;
@@ -274,10 +286,10 @@ body {
 
 .gender-row { display: flex; gap: 8px; }
 .gender-btn {
-  flex: 1; padding: 10px; border-radius: 10px;
-  background: #0f172a; border: 1px solid #334155; color: #94a3b8; font-weight: 700;
+  flex: 1; padding: 9px; border-radius: 10px;
+  background: rgba(15, 23, 42, 0.85); border: 1px solid #334155; color: #94a3b8; font-weight: 700; font-size: 13px;
 }
-.gender-btn.active { border-color: #38bdf8; color: #fff; background: rgba(56, 189, 248, 0.2); }
+.gender-btn.active { border-color: #38bdf8; color: #fff; background: rgba(56, 189, 248, 0.25); }
 
 .modal {
   position: fixed; inset: 0; background: rgba(2, 5, 12, 0.88);
