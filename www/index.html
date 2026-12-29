@@ -1,0 +1,104 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
+  <title>Северная Россия</title>
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+
+  <canvas id="snowCanvas"></canvas>
+
+  <div class="launcher-app">
+    <header class="top-bar">
+      <div class="brand-box">
+        <img src="../app_icon.png" onerror="this.style.display='none'" class="brand-logo" alt="SR">
+        <div>
+          <div class="brand-title">Северная Россия</div>
+          <div class="brand-sub">CRMP MOBILE • WINTER EDITION</div>
+        </div>
+      </div>
+
+      <div class="top-actions">
+        <a href="https://t.me/SevernayaRussiaMobile" target="_blank" class="icon-btn tg-btn">TG</a>
+        <button id="btn-settings" class="icon-btn">⚙️</button>
+      </div>
+    </header>
+
+    <main class="cards-grid">
+      <section class="glass-card server-card">
+        <div class="card-tag">ВЫБОР СЕРВЕРА</div>
+        <div class="server-header">
+          <span class="status-dot"></span>
+          <h3>Сервер #1 • Север</h3>
+        </div>
+        <div class="server-meta">
+          <span>Онлайн: <b id="online-count">0 / 500</b></span>
+          <span>Пинг: <b id="ping-val">28 ms</b></span>
+        </div>
+        <div class="bonus-pill">❄️ Новогодний X2 Донат и Опыт</div>
+      </section>
+
+      <section class="glass-card nick-card">
+        <div class="card-tag">ИГРОВОЙ ПЕРСОНАЖ</div>
+        <label for="nick-input" class="nick-label">Никнейм (Имя_Фамилия):</label>
+        <input type="text" id="nick-input" class="nick-input" placeholder="Ivan_Ivanov" maxlength="20" autocomplete="off">
+        <div id="nick-hint" class="nick-hint">Формат: Имя_Фамилия на латинице</div>
+      </section>
+
+      <section class="glass-card promo-card">
+        <div class="card-tag">НОВОСТИ И БОНУС</div>
+        <h4>Открытие сезона 2027!</h4>
+        <p>Вводи промокод в игре и забирай стартовый капитал и тачку на 3 дня:</p>
+        <button id="btn-copy-promo" class="promo-box">
+          <span>#SEVER2027</span>
+          <small id="promo-status">Нажми, чтобы скопировать</small>
+        </button>
+      </section>
+    </main>
+
+    <footer class="bottom-bar">
+      <div class="progress-wrap">
+        <div class="progress-info">
+          <span id="status-text">Готово к запуску игры</span>
+          <span id="progress-pct">100%</span>
+        </div>
+        <div class="progress-track">
+          <div id="progress-fill" class="progress-fill"></div>
+        </div>
+      </div>
+
+      <button id="btn-play" class="play-btn">ИГРАТЬ</button>
+    </footer>
+  </div>
+
+  <div id="settings-modal" class="modal-overlay">
+    <div class="modal-card">
+      <h3>Настройки лаунчера</h3>
+      <div class="setting-row">
+        <span>Снег на фоне</span>
+        <input type="checkbox" id="toggle-snow" checked>
+      </div>
+      <div class="setting-row">
+        <span>Версия лаунчера</span>
+        <b>v1.0.0</b>
+      </div>
+      <button id="btn-check-cache" class="secondary-btn">Проверить файлы игры</button>
+      <button id="btn-close-settings" class="play-btn small-btn">ГОТОВО</button>
+    </div>
+  </div>
+
+  <div id="update-modal" class="modal-overlay">
+    <div class="modal-card">
+      <div class="card-tag">ОБНОВЛЕНИЕ ЛАУНЧЕРА</div>
+      <h3 id="update-title">Доступна новая версия</h3>
+      <p id="update-notes">Вышло обновление лаунчера Северная Россия!</p>
+      <a id="btn-download-update" href="https://github.com/petrishkavomid-hub/severnaya-launcher/releases/latest/download/SevernayaRussia.apk" target="_blank" class="play-btn small-btn">ОБНОВИТЬ</a>
+      <button id="btn-skip-update" class="ghost-btn">Позже</button>
+    </div>
+  </div>
+
+  <script src="js/launcher.js"></script>
+</body>
+</html>
