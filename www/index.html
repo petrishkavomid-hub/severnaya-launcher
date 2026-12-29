@@ -8,94 +8,135 @@
 </head>
 <body>
 
+  <div class="bg-layer"></div>
   <canvas id="snowCanvas"></canvas>
 
-  <div class="launcher-app">
+  <div id="launcher-screen" class="screen">
     <header class="top-bar">
-      <div class="brand-box">
-        <img src="../app_icon.png" onerror="this.style.display='none'" class="brand-logo" alt="SR">
+      <div class="brand">
+        <img src="../app_icon_new.png" onerror="this.style.display='none'" class="brand-icon" alt="SR">
         <div>
-          <div class="brand-title">Северная Россия</div>
-          <div class="brand-sub">CRMP MOBILE • WINTER EDITION</div>
+          <div class="brand-name">Северная Россия</div>
+          <div class="brand-tag">CRMP MOBILE</div>
         </div>
       </div>
-
-      <div class="top-actions">
-        <a href="https://t.me/SevernayaRussiaMobile" target="_blank" class="icon-btn tg-btn">TG</a>
-        <button id="btn-settings" class="icon-btn">⚙️</button>
+      <div class="top-btns">
+        <a id="link-tg" href="#" target="_blank" class="top-btn tg-btn">TG</a>
+        <button id="btn-settings" class="top-btn">⚙️</button>
       </div>
     </header>
 
-    <main class="cards-grid">
-      <section class="glass-card server-card">
-        <div class="card-tag">ВЫБОР СЕРВЕРА</div>
-        <div class="server-header">
-          <span class="status-dot"></span>
-          <h3>Сервер #1 • Север</h3>
+    <section class="block">
+      <div class="block-title">Выберите сервер</div>
+      <div class="servers-list">
+        <div class="server-card active" data-srv="1">
+          <div class="srv-top">
+            <span class="dot-live"></span>
+            <span class="srv-title">Северная Россия 01</span>
+          </div>
+          <div class="srv-bottom">
+            <span>Онлайн: <b>148 / 500</b></span>
+            <span class="x2-badge">X2 Донат</span>
+          </div>
         </div>
-        <div class="server-meta">
-          <span>Онлайн: <b id="online-count">0 / 500</b></span>
-          <span>Пинг: <b id="ping-val">28 ms</b></span>
-        </div>
-        <div class="bonus-pill">❄️ Новогодний X2 Донат и Опыт</div>
-      </section>
-
-      <section class="glass-card nick-card">
-        <div class="card-tag">ИГРОВОЙ ПЕРСОНАЖ</div>
-        <label for="nick-input" class="nick-label">Никнейм (Имя_Фамилия):</label>
-        <input type="text" id="nick-input" class="nick-input" placeholder="Ivan_Ivanov" maxlength="20" autocomplete="off">
-        <div id="nick-hint" class="nick-hint">Формат: Имя_Фамилия на латинице</div>
-      </section>
-
-      <section class="glass-card promo-card">
-        <div class="card-tag">НОВОСТИ И БОНУС</div>
-        <h4>Открытие сезона 2027!</h4>
-        <p>Вводи промокод в игре и забирай стартовый капитал и тачку на 3 дня:</p>
-        <button id="btn-copy-promo" class="promo-box">
-          <span>#SEVER2027</span>
-          <small id="promo-status">Нажми, чтобы скопировать</small>
-        </button>
-      </section>
-    </main>
-
-    <footer class="bottom-bar">
-      <div class="progress-wrap">
-        <div class="progress-info">
-          <span id="status-text">Готово к запуску игры</span>
-          <span id="progress-pct">100%</span>
-        </div>
-        <div class="progress-track">
-          <div id="progress-fill" class="progress-fill"></div>
+        <div class="server-card locked">
+          <div class="srv-top">
+            <span class="dot-off"></span>
+            <span class="srv-title">Северная Россия 02</span>
+          </div>
+          <div class="srv-bottom">
+            <span>Открытие скоро</span>
+          </div>
         </div>
       </div>
+    </section>
 
-      <button id="btn-play" class="play-btn">ИГРАТЬ</button>
+    <section class="block">
+      <div class="block-title">События и промокоды</div>
+      <div class="news-row">
+        <div id="btn-copy-promo" class="news-item promo-item">
+          <span class="news-badge">БОНУС</span>
+          <div class="news-head">#SEVER2027</div>
+          <div id="promo-hint" class="news-sub">Нажми, чтобы скопировать</div>
+        </div>
+        <a id="link-news-tg" href="#" target="_blank" class="news-item tg-item">
+          <span class="news-badge">КАНАЛ</span>
+          <div class="news-head">Наш Telegram</div>
+          <div class="news-sub">Новости и розыгрыши</div>
+        </a>
+      </div>
+    </section>
+
+    <footer class="bottom-panel">
+      <div class="nick-bar">
+        <input type="text" id="nick-input" placeholder="Введи ник (Ivan_Ivanov)" maxlength="20" autocomplete="off">
+        <span id="nick-status" class="nick-badge">Ник</span>
+      </div>
+
+      <div id="progress-wrap" class="progress-wrap hidden">
+        <div class="prog-row">
+          <span id="status-text">Загрузка файлов...</span>
+          <span id="progress-pct">0%</span>
+        </div>
+        <div class="prog-track"><div id="progress-fill" class="prog-fill"></div></div>
+      </div>
+
+      <button id="btn-play" class="play-btn">ВОЙТИ В ИГРУ</button>
+      <a id="link-donate" href="#" target="_blank" class="donate-btn">Пополнить счёт</a>
     </footer>
   </div>
 
-  <div id="settings-modal" class="modal-overlay">
-    <div class="modal-card">
-      <h3>Настройки лаунчера</h3>
-      <div class="setting-row">
-        <span>Снег на фоне</span>
-        <input type="checkbox" id="toggle-snow" checked>
+  <!-- Экран загрузки и входа в игру (автоповорот в ландшафт) -->
+  <div id="game-load-screen" class="game-screen hidden">
+    <div class="game-bg"></div>
+    <div class="game-overlay">
+      <div class="game-header">
+        <div class="game-logo">Северная Россия • 01</div>
+        <button id="btn-exit-game" class="exit-btn">✕ Выйти</button>
       </div>
-      <div class="setting-row">
-        <span>Версия лаунчера</span>
-        <b>v1.0.0</b>
+
+      <div id="connect-box" class="connect-box">
+        <div class="loader-ring"></div>
+        <div id="connect-log" class="connect-log">Подключение к серверу...</div>
+        <div class="game-prog-track"><div id="game-prog-fill" class="game-prog-fill"></div></div>
       </div>
-      <button id="btn-check-cache" class="secondary-btn">Проверить файлы игры</button>
-      <button id="btn-close-settings" class="play-btn small-btn">ГОТОВО</button>
+
+      <div id="auth-box" class="auth-box hidden">
+        <h3>Регистрация аккаунта</h3>
+        <p id="auth-nick-label">Персонаж: Ivan_Ivanov</p>
+        <input type="password" id="reg-pass" placeholder="Придумай пароль (от 6 символов)">
+        <div class="gender-row">
+          <button type="button" class="gender-btn active" data-g="male">Мужской</button>
+          <button type="button" class="gender-btn" data-g="female">Женский</button>
+        </div>
+        <button id="btn-finish-reg" class="play-btn">НАЧАТЬ ИГРУ</button>
+      </div>
     </div>
   </div>
 
-  <div id="update-modal" class="modal-overlay">
+  <div id="settings-modal" class="modal hidden">
     <div class="modal-card">
-      <div class="card-tag">ОБНОВЛЕНИЕ ЛАУНЧЕРА</div>
-      <h3 id="update-title">Доступна новая версия</h3>
-      <p id="update-notes">Вышло обновление лаунчера Северная Россия!</p>
-      <a id="btn-download-update" href="https://github.com/petrishkavomid-hub/severnaya-launcher/releases/latest/download/SevernayaRussia.apk" target="_blank" class="play-btn small-btn">ОБНОВИТЬ</a>
-      <button id="btn-skip-update" class="ghost-btn">Позже</button>
+      <h3>Настройки</h3>
+      <div class="set-row">
+        <span>Снег в лаунчере</span>
+        <input type="checkbox" id="toggle-snow" checked>
+      </div>
+      <div class="set-row">
+        <span>Версия лаунчера</span>
+        <b>1.0.0</b>
+      </div>
+      <button id="btn-recheck" class="sec-btn">Проверить файлы игры</button>
+      <button id="btn-close-set" class="play-btn">Закрыть</button>
+    </div>
+  </div>
+
+  <!-- Принудительное окно обновления (без кнопки Позже) -->
+  <div id="force-update-modal" class="modal hidden">
+    <div class="modal-card update-card">
+      <div class="upd-tag">ТРЕБУЕТСЯ ОБНОВЛЕНИЕ</div>
+      <h3 id="upd-title">Вышла новая версия</h3>
+      <p id="upd-notes">Для продолжения игры обновите лаунчер. Установка пройдёт поверх текущей версии.</p>
+      <a id="btn-force-update" href="#" target="_blank" class="play-btn">ОБНОВИТЬ СЕЙЧАС</a>
     </div>
   </div>
 
