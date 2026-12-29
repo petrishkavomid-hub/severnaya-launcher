@@ -36,9 +36,9 @@ jobs:
       - name: Generate Android icons
         run: |
           mkdir -p resources
-          cp app_icon.png resources/icon-only.png
-          cp app_icon.png resources/icon-foreground.png
-          cp app_icon.png resources/icon-background.png
+          cp app_icon_new.png resources/icon-only.png
+          cp app_icon_new.png resources/icon-foreground.png
+          cp app_icon_new.png resources/icon-background.png
           npx capacitor-assets generate --android --iconBackgroundColor '#04070d' --iconBackgroundColorDark '#04070d'
 
       - name: Configure Fullscreen and Cutout
