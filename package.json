@@ -1,0 +1,18 @@
+{
+  "name": "severnaya-launcher",
+  "version": "1.0.0",
+  "description": "Лаунчер проекта Северная Россия",
+  "main": "www/index.html",
+  "scripts": {
+    "build": "echo 'Launcher ready'"
+  },
+  "dependencies": {
+    "@capacitor/android": "^6.1.2",
+    "@capacitor/core": "^6.1.2",
+    "@capacitor/status-bar": "^6.0.1"
+  },
+  "devDependencies": {
+    "@capacitor/assets": "^3.0.5",
+    "@capacitor/cli": "^6.1.2"
+  }
+}
