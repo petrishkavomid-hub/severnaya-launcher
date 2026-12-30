@@ -1,5 +1,5 @@
 {
-  "version": "1.0.6",
-  "notes": "Прямой запуск 3D-мира Северная Россия 01 с передачей ника.",
+  "version": "1.0.7",
+  "notes": "Встроен 3D-движок игры прямо внутрь лаунчера Северная Россия.",
   "url": "https://github.com/petrishkavomid-hub/severnaya-launcher/releases/latest/download/SevernayaRussia.apk"
 }
