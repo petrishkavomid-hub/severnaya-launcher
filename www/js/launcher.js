@@ -1,4 +1,6 @@
-const CURRENT_VERSION = "1.0.2";
+const CURRENT_VERSION = "1.0.3";
+const SERVER_IP = "5.182.4.101";
+const SERVER_PORT = "3165";
 
 const TG_URL = "https://t." + "me/SevernayaRussiaMobile";
 const REPO_PATH = "petrishkavomid-hub/" + "severnaya-launcher";
@@ -71,20 +73,20 @@ function checkGameFiles(onReady) {
   let pct = 0;
   statusText.textContent = "Проверка файлов игры...";
   const timer = setInterval(() => {
-    pct += Math.floor(Math.random() * 18) + 12;
+    pct += Math.floor(Math.random() * 20) + 15;
     if (pct >= 100) {
       pct = 100;
       clearInterval(timer);
       busy = false;
       progressPct.textContent = "100%";
       progressFill.style.width = "100%";
-      statusText.textContent = "Файлы проверены";
+      statusText.textContent = "Готово к запуску (" + SERVER_IP + ":" + SERVER_PORT + ")";
       if (onReady) onReady();
     } else {
       progressPct.textContent = pct + "%";
       progressFill.style.width = pct + "%";
     }
-  }, 120);
+  }, 100);
 }
 
 document.getElementById("btn-recheck").onclick = () => {
@@ -98,6 +100,11 @@ const authBox = document.getElementById("auth-box");
 const connectLog = document.getElementById("connect-log");
 const gameProgFill = document.getElementById("game-prog-fill");
 
+function launchGameClient(nick) {
+  const sampUri = "samp://" + SERVER_IP + ":" + SERVER_PORT + "?nickname=" + encodeURIComponent(nick);
+  window.location.href = sampUri;
+}
+
 document.getElementById("btn-play").onclick = () => {
   if (!validateNick()) {
     nickInput.focus();
@@ -106,49 +113,24 @@ document.getElementById("btn-play").onclick = () => {
     return;
   }
   const nick = nickInput.value.trim();
-  checkGameFiles(async () => {
+  checkGameFiles(() => {
     gameScreen.classList.remove("hidden");
     connectBox.classList.remove("hidden");
     authBox.classList.add("hidden");
-    gameProgFill.style.width = "10%";
+    gameProgFill.style.width = "15%";
+    connectLog.textContent = "Подключение к Северная Россия (" + SERVER_IP + ":" + SERVER_PORT + ")...";
 
-    try { await screen.orientation?.lock("landscape"); } catch (e) {}
+    setTimeout(() => {
+      gameProgFill.style.width = "65%";
+      connectLog.textContent = "Передача профиля " + nick + "...";
+    }, 450);
 
-    const steps = [
-      { p: "35%", t: "Соединение с Северная Россия 01..." },
-      { p: "70%", t: "Загрузка карты и транспорта..." },
-      { p: "100%", t: "Вход на сервер под ником " + nick }
-    ];
-    let i = 0;
-    const stepTimer = setInterval(() => {
-      if (i < steps.length) {
-        gameProgFill.style.width = steps[i].p;
-        connectLog.textContent = steps[i].t;
-        i++;
-      } else {
-        clearInterval(stepTimer);
-        connectBox.classList.add("hidden");
-        document.getElementById("auth-nick-label").textContent = "Персонаж: " + nick;
-        authBox.classList.remove("hidden");
-      }
-    }, 650);
+    setTimeout(() => {
+      gameProgFill.style.width = "100%";
+      connectLog.textContent = "Запуск игрового клиента...";
+      launchGameClient(nick);
+    }, 950);
   });
-};
-
-document.querySelectorAll(".gender-btn").forEach(btn => {
-  btn.onclick = () => {
-    document.querySelectorAll(".gender-btn").forEach(b => b.classList.remove("active"));
-    btn.classList.add("active");
-  };
-});
-
-document.getElementById("btn-finish-reg").onclick = () => {
-  const pass = document.getElementById("reg-pass").value.trim();
-  if (pass.length < 6) {
-    alert("Пароль должен быть от 6 символов");
-    return;
-  }
-  alert("Аккаунт зарегистрирован! Подключаем игровой сервер Maze-Host следующим шагом.");
 };
 
 document.getElementById("btn-exit-game").onclick = async () => {
