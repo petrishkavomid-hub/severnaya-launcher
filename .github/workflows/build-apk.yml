@@ -47,6 +47,7 @@ jobs:
           find android/app/src/main/res -name '*$*' -delete
           find android/app/src/main/res -name 'public.xml' -o -name 'attrs.xml' -delete
           rm -f android/app/src/main/res/drawable/splash.xml
+          sed -i "s/dependencies {/dependencies {\n    implementation 'com.google.android.material:material:1.9.0'/g" android/app/build.gradle
           python3 - << 'EOF'
           import glob, os, xml.etree.ElementTree as ET
           for vdir in glob.glob("android/app/src/main/res/values*"):
