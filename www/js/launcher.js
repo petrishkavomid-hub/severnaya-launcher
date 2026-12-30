@@ -1,4 +1,4 @@
-const CURRENT_VERSION = "1.0.3";
+const CURRENT_VERSION = "1.0.4";
 const SERVER_IP = "5.182.4.101";
 const SERVER_PORT = "3165";
 
@@ -10,7 +10,8 @@ const APK_URL = "https://github." + "com/" + REPO_PATH + "/releases/latest/downl
 document.getElementById("link-tg").href = TG_URL;
 document.getElementById("link-news-tg").href = TG_URL;
 document.getElementById("link-donate").href = TG_URL;
-document.getElementById("btn-force-update").href = APK_URL;
+
+let latestApkUrl = APK_URL;
 
 async function checkForceUpdate() {
   try {
@@ -18,14 +19,40 @@ async function checkForceUpdate() {
     if (!res.ok) return;
     const data = await res.json();
     if (data.version && data.version !== CURRENT_VERSION) {
+      latestApkUrl = (data.url && data.url.endsWith(".apk")) ? data.url : APK_URL;
       document.getElementById("upd-title").textContent = "Версия " + data.version;
-      document.getElementById("upd-notes").textContent = data.notes || "Вышло обязательное обновление. Скачайте и установите поверх текущей версии.";
-      document.getElementById("btn-force-update").href = data.url || APK_URL;
+      document.getElementById("upd-notes").textContent = data.notes || "Доступно обновление лаунчера.";
       document.getElementById("force-update-modal").classList.remove("hidden");
     }
   } catch (e) {}
 }
 checkForceUpdate();
+
+window.onApkDownloadProgress = function(pct) {
+  const box = document.getElementById("upd-progress-box");
+  if (box) box.classList.remove("hidden");
+  const pctEl = document.getElementById("upd-pct");
+  const fillEl = document.getElementById("upd-fill");
+  const stEl = document.getElementById("upd-status-text");
+  if (pctEl) pctEl.textContent = pct + "%";
+  if (fillEl) fillEl.style.width = pct + "%";
+  if (stEl) stEl.textContent = pct >= 100 ? "Запуск установки..." : "Скачивание обновления...";
+};
+
+const btnUpdate = document.getElementById("btn-force-update");
+if (btnUpdate) {
+  btnUpdate.onclick = (e) => {
+    e.preventDefault();
+    btnUpdate.style.pointerEvents = "none";
+    btnUpdate.style.opacity = "0.6";
+    btnUpdate.textContent = "ЗАГРУЗКА...";
+    if (window.SevernayaBridge && window.SevernayaBridge.downloadAndInstall) {
+      window.SevernayaBridge.downloadAndInstall(latestApkUrl);
+    } else {
+      window.location.href = latestApkUrl;
+    }
+  };
+}
 
 const nickInput = document.getElementById("nick-input");
 const nickStatus = document.getElementById("nick-status");
