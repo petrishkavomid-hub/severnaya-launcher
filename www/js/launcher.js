@@ -1,4 +1,4 @@
-const CURRENT_VERSION = "1.0.7";
+const CURRENT_VERSION = "1.0.8";
 const SERVER_IP = "5.182.4.101";
 const SERVER_PORT = "3165";
 
@@ -60,7 +60,8 @@ async function checkForceUpdate() {
     if (data.version && data.version !== CURRENT_VERSION) {
       latestApkUrl = (data.url && data.url.endsWith(".apk")) ? data.url : APK_URL;
       document.getElementById("upd-title").textContent = "Версия " + data.version;
-      document.getElementById("upd-notes").textContent = data.notes || "Доступно обновление лаунчера.";
+      const notesEl = document.getElementById("upd-notes");
+      if (notesEl) notesEl.style.display = "none";
       document.getElementById("force-update-modal").classList.remove("hidden");
     }
   } catch (e) {}
@@ -75,7 +76,7 @@ window.onApkDownloadProgress = function(pct) {
   const stEl = document.getElementById("upd-status-text");
   if (pctEl) pctEl.textContent = pct + "%";
   if (fillEl) fillEl.style.width = pct + "%";
-  if (stEl) stEl.textContent = pct >= 100 ? "Запуск установки..." : "Скачивание обновления...";
+  if (stEl) stEl.textContent = "Загрузка...";
 };
 
 const btnUpdate = document.getElementById("btn-force-update");
@@ -132,18 +133,11 @@ const progressPct = document.getElementById("progress-pct");
 const progressFill = document.getElementById("progress-fill");
 let busy = false;
 
-window.onCacheProgress = function(pct, label) {
-  progWrap.classList.remove("hidden");
-  progressPct.textContent = pct + "%";
-  progressFill.style.width = pct + "%";
-  statusText.textContent = label || "Загрузка кэша игры...";
-};
-
 window.onCacheReady = function() {
   busy = false;
   progressPct.textContent = "100%";
   progressFill.style.width = "100%";
-  statusText.textContent = "Кэш готов (" + SERVER_IP + ":" + SERVER_PORT + ")";
+  statusText.textContent = "Загрузка...";
   startBuiltInGame();
 };
 
@@ -158,21 +152,21 @@ function startBuiltInGame() {
   gameScreen.classList.remove("hidden");
   connectBox.classList.remove("hidden");
   authBox.classList.add("hidden");
-  gameProgFill.style.width = "20%";
-  connectLog.textContent = "Подключение к Северная Россия (" + SERVER_IP + ":" + SERVER_PORT + ")...";
+  gameProgFill.style.width = "35%";
+  connectLog.textContent = "Загрузка...";
 
   setTimeout(() => {
-    gameProgFill.style.width = "70%";
-    connectLog.textContent = "Инициализация 3D-мира для " + nick + "...";
-  }, 500);
+    gameProgFill.style.width = "85%";
+    connectLog.textContent = "Загрузка...";
+  }, 450);
 
   setTimeout(() => {
     gameProgFill.style.width = "100%";
-    connectLog.textContent = "Вход в игру...";
+    connectLog.textContent = "Загрузка...";
     if (window.SevernayaBridge && window.SevernayaBridge.startIntegrated3D) {
       window.SevernayaBridge.startIntegrated3D(nick);
     }
-  }, 1100);
+  }, 950);
 }
 
 document.getElementById("btn-recheck").onclick = () => {
@@ -180,7 +174,7 @@ document.getElementById("btn-recheck").onclick = () => {
   progWrap.classList.remove("hidden");
   progressPct.textContent = "100%";
   progressFill.style.width = "100%";
-  statusText.textContent = "Проверка завершена";
+  statusText.textContent = "Готово";
 };
 
 document.getElementById("btn-play").onclick = () => {
@@ -194,9 +188,9 @@ document.getElementById("btn-play").onclick = () => {
   busy = true;
   const nick = nickInput.value.trim();
   progWrap.classList.remove("hidden");
-  progressPct.textContent = "5%";
-  progressFill.style.width = "5%";
-  statusText.textContent = "Проверка файлов кэша...";
+  progressPct.textContent = "25%";
+  progressFill.style.width = "25%";
+  statusText.textContent = "Загрузка...";
 
   if (window.SevernayaBridge && window.SevernayaBridge.prepareCacheAndPlay) {
     window.SevernayaBridge.prepareCacheAndPlay(nick);
