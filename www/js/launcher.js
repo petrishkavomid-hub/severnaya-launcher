@@ -1,197 +1,190 @@
-const CURRENT_VERSION = "1.0.4";
-const SERVER_IP = "5.182.4.101";
-const SERVER_PORT = "3165";
+name: Build Severnaya Launcher APK
 
-const TG_URL = "https://t." + "me/SevernayaRussiaMobile";
-const REPO_PATH = "petrishkavomid-hub/" + "severnaya-launcher";
-const VERSION_URL = "https://raw.githubusercontent." + "com/" + REPO_PATH + "/main/version.json";
-const APK_URL = "https://github." + "com/" + REPO_PATH + "/releases/latest/download/SevernayaRussia.apk";
+on:
+  push:
+    branches: [ "main" ]
+  workflow_dispatch:
 
-document.getElementById("link-tg").href = TG_URL;
-document.getElementById("link-news-tg").href = TG_URL;
-document.getElementById("link-donate").href = TG_URL;
+permissions:
+  contents: write
 
-let latestApkUrl = APK_URL;
+jobs:
+  build:
+    runs-on: ubuntu-latest
 
-async function checkForceUpdate() {
-  try {
-    const res = await fetch(VERSION_URL + "?t=" + Date.now());
-    if (!res.ok) return;
-    const data = await res.json();
-    if (data.version && data.version !== CURRENT_VERSION) {
-      latestApkUrl = (data.url && data.url.endsWith(".apk")) ? data.url : APK_URL;
-      document.getElementById("upd-title").textContent = "Версия " + data.version;
-      document.getElementById("upd-notes").textContent = data.notes || "Доступно обновление лаунчера.";
-      document.getElementById("force-update-modal").classList.remove("hidden");
-    }
-  } catch (e) {}
-}
-checkForceUpdate();
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
 
-window.onApkDownloadProgress = function(pct) {
-  const box = document.getElementById("upd-progress-box");
-  if (box) box.classList.remove("hidden");
-  const pctEl = document.getElementById("upd-pct");
-  const fillEl = document.getElementById("upd-fill");
-  const stEl = document.getElementById("upd-status-text");
-  if (pctEl) pctEl.textContent = pct + "%";
-  if (fillEl) fillEl.style.width = pct + "%";
-  if (stEl) stEl.textContent = pct >= 100 ? "Запуск установки..." : "Скачивание обновления...";
-};
+      - name: Setup Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: '20'
 
-const btnUpdate = document.getElementById("btn-force-update");
-if (btnUpdate) {
-  btnUpdate.onclick = (e) => {
-    e.preventDefault();
-    btnUpdate.style.pointerEvents = "none";
-    btnUpdate.style.opacity = "0.6";
-    btnUpdate.textContent = "ЗАГРУЗКА...";
-    if (window.SevernayaBridge && window.SevernayaBridge.downloadAndInstall) {
-      window.SevernayaBridge.downloadAndInstall(latestApkUrl);
-    } else {
-      window.location.href = latestApkUrl;
-    }
-  };
-}
+      - name: Setup Java JDK 17
+        uses: actions/setup-java@v4
+        with:
+          distribution: 'temurin'
+          java-version: '17'
 
-const nickInput = document.getElementById("nick-input");
-const nickStatus = document.getElementById("nick-status");
-nickInput.value = localStorage.getItem("sr_nickname") || "";
+      - name: Install dependencies
+        run: npm install
 
-function validateNick() {
-  const val = nickInput.value.trim();
-  localStorage.setItem("sr_nickname", val);
-  if (/^[A-Za-z]+_[A-Za-z]+$/.test(val)) {
-    nickStatus.textContent = "OK";
-    nickStatus.style.color = "#4ade80";
-    return true;
-  }
-  nickStatus.textContent = "Имя_Фамилия";
-  nickStatus.style.color = "#94a3b8";
-  return false;
-}
-nickInput.addEventListener("input", validateNick);
-validateNick();
+      - name: Add Android platform
+        run: npx cap add android
 
-document.getElementById("btn-copy-promo").onclick = () => {
-  navigator.clipboard?.writeText("#SEVER2027");
-  const hint = document.getElementById("promo-hint");
-  hint.textContent = "Скопировано!";
-  setTimeout(() => { hint.textContent = "Нажми, чтобы скопировать"; }, 2000);
-};
+      - name: Generate Android icons
+        run: |
+          mkdir -p resources
+          cp app_icon_new.png resources/icon-only.png
+          cp app_icon_new.png resources/icon-foreground.png
+          cp app_icon_new.png resources/icon-background.png
+          npx capacitor-assets generate --android --iconBackgroundColor '#04070d' --iconBackgroundColorDark '#04070d'
 
-document.getElementById("btn-settings").onclick = () => {
-  document.getElementById("settings-modal").classList.remove("hidden");
-};
-document.getElementById("btn-close-set").onclick = () => {
-  document.getElementById("settings-modal").classList.add("hidden");
-};
+      - name: Configure Fullscreen, Cutout and In-App Bridge
+        run: |
+          python3 - << 'EOF'
+          import os, glob
 
-const progWrap = document.getElementById("progress-wrap");
-const statusText = document.getElementById("status-text");
-const progressPct = document.getElementById("progress-pct");
-const progressFill = document.getElementById("progress-fill");
-let busy = false;
+          mf = "android/app/src/main/AndroidManifest.xml"
+          mtxt = open(mf, "r", encoding="utf-8").read()
+          mtxt = mtxt.replace('android:name=".MainActivity"', 'android:name=".MainActivity" android:screenOrientation="portrait"')
+          if "REQUEST_INSTALL_PACKAGES" not in mtxt:
+              mtxt = mtxt.replace("<application", '<uses-permission android:name="android.permission.REQUEST_INSTALL_PACKAGES" />\n    <queries>\n        <package android:name="com.parad1stgames.game" />\n    </queries>\n    <application')
+          open(mf, "w", encoding="utf-8").write(mtxt)
 
-function checkGameFiles(onReady) {
-  if (busy) return;
-  busy = true;
-  progWrap.classList.remove("hidden");
-  let pct = 0;
-  statusText.textContent = "Проверка файлов игры...";
-  const timer = setInterval(() => {
-    pct += Math.floor(Math.random() * 20) + 15;
-    if (pct >= 100) {
-      pct = 100;
-      clearInterval(timer);
-      busy = false;
-      progressPct.textContent = "100%";
-      progressFill.style.width = "100%";
-      statusText.textContent = "Готово к запуску (" + SERVER_IP + ":" + SERVER_PORT + ")";
-      if (onReady) onReady();
-    } else {
-      progressPct.textContent = pct + "%";
-      progressFill.style.width = pct + "%";
-    }
-  }, 100);
-}
+          os.makedirs("android/app/src/main/res/values", exist_ok=True)
+          open("android/app/src/main/res/values/styles.xml", "w", encoding="utf-8").write("""<?xml version="1.0" encoding="utf-8"?>
+          <resources>
+              <style name="AppTheme" parent="Theme.AppCompat.Light.DarkActionBar">
+                  <item name="colorPrimary">#04070d</item>
+                  <item name="colorPrimaryDark">#04070d</item>
+                  <item name="colorAccent">#38bdf8</item>
+                  <item name="windowActionBar">false</item>
+                  <item name="windowNoTitle">true</item>
+                  <item name="android:windowFullscreen">true</item>
+                  <item name="android:windowLayoutInDisplayCutoutMode">shortEdges</item>
+                  <item name="android:windowBackground">#04070d</item>
+              </style>
+              <style name="AppTheme.NoActionBar" parent="Theme.AppCompat.NoActionBar">
+                  <item name="windowActionBar">false</item>
+                  <item name="windowNoTitle">true</item>
+                  <item name="android:windowFullscreen">true</item>
+                  <item name="android:windowLayoutInDisplayCutoutMode">shortEdges</item>
+                  <item name="android:windowBackground">#04070d</item>
+              </style>
+              <style name="AppTheme.NoActionBarLaunch" parent="Theme.SplashScreen">
+                  <item name="android:background">#04070d</item>
+              </style>
+          </resources>""")
 
-document.getElementById("btn-recheck").onclick = () => {
-  document.getElementById("settings-modal").classList.add("hidden");
-  checkGameFiles();
-};
+          main_act = glob.glob("android/app/src/main/java/**/MainActivity.java", recursive=True)[0]
+          pkg_line = [l for l in open(main_act, "r", encoding="utf-8").read().splitlines() if l.startswith("package ")][0]
+          open(main_act, "w", encoding="utf-8").write(pkg_line + """
 
-const gameScreen = document.getElementById("game-load-screen");
-const connectBox = document.getElementById("connect-box");
-const authBox = document.getElementById("auth-box");
-const connectLog = document.getElementById("connect-log");
-const gameProgFill = document.getElementById("game-prog-fill");
+          import android.content.Intent;
+          import android.net.Uri;
+          import android.os.Bundle;
+          import android.webkit.JavascriptInterface;
+          import android.webkit.WebView;
+          import android.widget.Toast;
+          import androidx.core.content.FileProvider;
+          import com.getcapacitor.BridgeActivity;
+          import java.io.File;
+          import java.io.FileOutputStream;
+          import java.io.InputStream;
+          import java.net.HttpURLConnection;
+          import java.net.URL;
 
-function launchGameClient(nick) {
-  const sampUri = "samp://" + SERVER_IP + ":" + SERVER_PORT + "?nickname=" + encodeURIComponent(nick);
-  window.location.href = sampUri;
-}
+          public class MainActivity extends BridgeActivity {
+              @Override
+              public void onCreate(Bundle savedInstanceState) {
+                  super.onCreate(savedInstanceState);
+                  WebView wv = getBridge().getWebView();
+                  wv.addJavascriptInterface(new Object() {
+                      @JavascriptInterface
+                      public void launchGame(final String pkg, final String nickname) {
+                          runOnUiThread(() -> {
+                              Intent launchIntent = getPackageManager().getLaunchIntentForPackage(pkg);
+                              if (launchIntent != null) {
+                                  launchIntent.putExtra("nickname", nickname);
+                                  launchIntent.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK);
+                                  startActivity(launchIntent);
+                              } else {
+                                  Toast.makeText(MainActivity.this, "Игровой клиент не найден", Toast.LENGTH_LONG).show();
+                              }
+                          });
+                      }
 
-document.getElementById("btn-play").onclick = () => {
-  if (!validateNick()) {
-    nickInput.focus();
-    nickStatus.textContent = "Ошибка!";
-    nickStatus.style.color = "#f43f5e";
-    return;
-  }
-  const nick = nickInput.value.trim();
-  checkGameFiles(() => {
-    gameScreen.classList.remove("hidden");
-    connectBox.classList.remove("hidden");
-    authBox.classList.add("hidden");
-    gameProgFill.style.width = "15%";
-    connectLog.textContent = "Подключение к Северная Россия (" + SERVER_IP + ":" + SERVER_PORT + ")...";
+                      @JavascriptInterface
+                      public void downloadAndInstall(final String apkUrl) {
+                          new Thread(() -> {
+                              try {
+                                  URL url = new URL(apkUrl);
+                                  HttpURLConnection conn = (HttpURLConnection) url.openConnection();
+                                  conn.setInstanceFollowRedirects(true);
+                                  conn.connect();
+                                  int total = conn.getContentLength();
+                                  File outFile = new File(getExternalCacheDir(), "update.apk");
+                                  if (outFile.exists()) outFile.delete();
+                                  InputStream in = conn.getInputStream();
+                                  FileOutputStream out = new FileOutputStream(outFile);
+                                  byte[] buf = new byte[8192];
+                                  long downloaded = 0;
+                                  int len;
+                                  int lastPct = -1;
+                                  while ((len = in.read(buf)) > 0) {
+                                      out.write(buf, 0, len);
+                                      downloaded += len;
+                                      if (total > 0) {
+                                          int pct = (int) ((downloaded * 100) / total);
+                                          if (pct != lastPct) {
+                                              lastPct = pct;
+                                              final int fpct = pct;
+                                              runOnUiThread(() -> wv.evaluateJavascript("if(window.onApkDownloadProgress)window.onApkDownloadProgress(" + fpct + ");", null));
+                                          }
+                                      }
+                                  }
+                                  out.flush();
+                                  out.close();
+                                  in.close();
+                                  runOnUiThread(() -> {
+                                      wv.evaluateJavascript("if(window.onApkDownloadProgress)window.onApkDownloadProgress(100);", null);
+                                      Uri uri = FileProvider.getUriForFile(MainActivity.this, getPackageName() + ".fileprovider", outFile);
+                                      Intent intent = new Intent(Intent.ACTION_VIEW);
+                                      intent.setDataAndType(uri, "application/vnd.android.package-archive");
+                                      intent.addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION | Intent.FLAG_ACTIVITY_NEW_TASK);
+                                      startActivity(intent);
+                                  });
+                              } catch (Exception e) {
+                                  e.printStackTrace();
+                              }
+                          }).start();
+                      }
+                  }, "SevernayaBridge");
+              }
+          }
+          """)
+          EOF
 
-    setTimeout(() => {
-      gameProgFill.style.width = "65%";
-      connectLog.textContent = "Передача профиля " + nick + "...";
-    }, 450);
+      - name: Sync Capacitor
+        run: npx cap sync android
 
-    setTimeout(() => {
-      gameProgFill.style.width = "100%";
-      connectLog.textContent = "Запуск игрового клиента...";
-      launchGameClient(nick);
-    }, 950);
-  });
-};
+      - name: Build Debug APK
+        run: |
+          cd android
+          chmod +x gradlew
+          ./gradlew assembleDebug
 
-document.getElementById("btn-exit-game").onclick = async () => {
-  gameScreen.classList.add("hidden");
-  try { await screen.orientation?.lock("portrait"); } catch (e) {}
-};
+      - name: Rename APK
+        run: cp android/app/build/outputs/apk/debug/app-debug.apk SevernayaRussia.apk
 
-const canvas = document.getElementById("snowCanvas");
-const ctx = canvas.getContext("2d");
-let w = (canvas.width = window.innerWidth);
-let h = (canvas.height = window.innerHeight);
-window.addEventListener("resize", () => { w = canvas.width = window.innerWidth; h = canvas.height = window.innerHeight; });
-
-let snowOn = true;
-document.getElementById("toggle-snow").onchange = (e) => { snowOn = e.target.checked; };
-
-const flakes = Array.from({ length: 55 }, () => ({
-  x: Math.random() * w, y: Math.random() * h,
-  r: Math.random() * 2.2 + 1, s: Math.random() * 1.1 + 0.4
-}));
-
-function drawSnow() {
-  ctx.clearRect(0, 0, w, h);
-  if (snowOn) {
-    ctx.fillStyle = "rgba(186, 230, 253, 0.6)";
-    for (const f of flakes) {
-      ctx.beginPath();
-      ctx.arc(f.x, f.y, f.r, 0, Math.PI * 2);
-      ctx.fill();
-      f.y += f.s;
-      f.x += Math.sin(f.y * 0.02) * 0.35;
-      if (f.y > h) { f.y = -5; f.x = Math.random() * w; }
-    }
-  }
-  requestAnimationFrame(drawSnow);
-}
-drawSnow();
+      - name: Publish to Latest Release
+        uses: softprops/action-gh-release@v2
+        with:
+          tag_name: latest
+          name: Severnaya Russia Launcher
+          files: SevernayaRussia.apk
+          prerelease: false
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
