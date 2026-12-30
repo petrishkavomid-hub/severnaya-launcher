@@ -45,7 +45,7 @@ jobs:
           if [ -d engine_ext/assets ]; then cp -r engine_ext/assets/* android/app/src/main/assets/ || true; fi
           cp -rn engine_ext/res/* android/app/src/main/res/ || true
           find android/app/src/main/res -name '*$*' -delete
-          rm -f android/app/src/main/res/values/public.xml
+          rm -f android/app/src/main/res/values/public.xml android/app/src/main/res/drawable/splash.xml
           sed -i 's#android:name=".MainActivity"#android:name=".MainActivity" android:screenOrientation="portrait"#g' android/app/src/main/AndroidManifest.xml
           sed -i 's#<application#<uses-permission android:name="android.permission.REQUEST_INSTALL_PACKAGES" /><uses-permission android:name="android.permission.WRITE_EXTERNAL_STORAGE" /><uses-permission android:name="android.permission.READ_EXTERNAL_STORAGE" /><uses-permission android:name="android.permission.MANAGE_EXTERNAL_STORAGE" /><uses-permission android:name="android.permission.RECORD_AUDIO" /><uses-permission android:name="android.permission.VIBRATE" /><uses-permission android:name="android.permission.WAKE_LOCK" /><application android:largeHeap="true" android:requestLegacyExternalStorage="true" android:usesCleartextTraffic="true"#g' android/app/src/main/AndroidManifest.xml
           sed -i 's#</application>#<activity android:name="com.byparad1st.game.core.GTASA" android:exported="false" android:screenOrientation="landscape" android:configChanges="orientation|keyboardHidden|screenSize" /></application>#g' android/app/src/main/AndroidManifest.xml
