@@ -44,7 +44,7 @@ jobs:
           cp -r engine_ext/lib/* android/app/src/main/jniLibs/
           if [ -d engine_ext/assets ]; then cp -r engine_ext/assets/* android/app/src/main/assets/ || true; fi
           cp -rn engine_ext/res/* android/app/src/main/res/ || true
-          find android/app/src/main/res -name 'public.xml' -o -name 'attrs.xml' -delete
+          find android/app/src/main/res -name 'public.xml' -delete
           rm -f android/app/src/main/res/drawable/splash.xml
           sed -i "s/dependencies {/dependencies {\n    implementation 'com.google.android.material:material:1.9.0'/g" android/app/build.gradle
           python3 - << 'EOF'
@@ -66,13 +66,21 @@ jobs:
                       root = tree.getroot()
                       changed = False
                       for el in list(root):
+                          if el.tag == "declare-styleable":
+                              for sub in list(el):
+                                  aname = sub.get("name", "")
+                                  if ("attr", "", aname) in seen:
+                                      sub.attrib.pop("format", None)
+                                  else:
+                                      seen.add(("attr", "", aname))
+                              continue
                           key = (el.tag, el.get("type", ""), el.get("name", ""))
                           if key in seen or not el.get("name"):
                               root.remove(el)
                               changed = True
                           else:
                               seen.add(key)
-                      if changed:
+                      if changed or xf.endswith("attrs.xml"):
                           tree.write(xf, encoding="utf-8", xml_declaration=True)
                   except Exception:
                       os.remove(xf)
