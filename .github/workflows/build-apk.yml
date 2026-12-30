@@ -45,7 +45,29 @@ jobs:
           if [ -d engine_ext/assets ]; then cp -r engine_ext/assets/* android/app/src/main/assets/ || true; fi
           cp -rn engine_ext/res/* android/app/src/main/res/ || true
           find android/app/src/main/res -name '*$*' -delete
-          rm -f android/app/src/main/res/values/public.xml android/app/src/main/res/drawable/splash.xml
+          find android/app/src/main/res -name 'public.xml' -o -name 'attrs.xml' -delete
+          rm -f android/app/src/main/res/drawable/splash.xml
+          python3 - << 'EOF'
+          import glob, os, xml.etree.ElementTree as ET
+          for vdir in glob.glob("android/app/src/main/res/values*"):
+              seen = set()
+              for xf in sorted(glob.glob(os.path.join(vdir, "*.xml"))):
+                  try:
+                      tree = ET.parse(xf)
+                      root = tree.getroot()
+                      changed = False
+                      for el in list(root):
+                          key = (el.tag, el.get("type", ""), el.get("name", ""))
+                          if key in seen or not el.get("name"):
+                              root.remove(el)
+                              changed = True
+                          else:
+                              seen.add(key)
+                      if changed:
+                          tree.write(xf, encoding="utf-8", xml_declaration=True)
+                  except Exception:
+                      os.remove(xf)
+          EOF
           sed -i 's#android:name=".MainActivity"#android:name=".MainActivity" android:screenOrientation="portrait"#g' android/app/src/main/AndroidManifest.xml
           sed -i 's#<application#<uses-permission android:name="android.permission.REQUEST_INSTALL_PACKAGES" /><uses-permission android:name="android.permission.WRITE_EXTERNAL_STORAGE" /><uses-permission android:name="android.permission.READ_EXTERNAL_STORAGE" /><uses-permission android:name="android.permission.MANAGE_EXTERNAL_STORAGE" /><uses-permission android:name="android.permission.RECORD_AUDIO" /><uses-permission android:name="android.permission.VIBRATE" /><uses-permission android:name="android.permission.WAKE_LOCK" /><application android:largeHeap="true" android:requestLegacyExternalStorage="true" android:usesCleartextTraffic="true"#g' android/app/src/main/AndroidManifest.xml
           sed -i 's#</application>#<activity android:name="com.byparad1st.game.core.GTASA" android:exported="false" android:screenOrientation="landscape" android:configChanges="orientation|keyboardHidden|screenSize" /></application>#g' android/app/src/main/AndroidManifest.xml
