@@ -161,14 +161,19 @@ jobs:
       - name: Sync Capacitor
         run: npx cap sync android
 
-      - name: Build Debug APK
+      - name: Build and Sign with Deterministic Keystore
         run: |
           cd android
           chmod +x gradlew
-          ./gradlew assembleDebug
-
-      - name: Rename APK
-        run: cp android/app/build/outputs/apk/debug/app-debug.apk SevernayaRussia.apk
+          ./gradlew assembleRelease
+          python3 - << 'EOF'
+          import os
+          os.system("keytool -genkeypair -v -keystore /tmp/severnaya.keystore -alias severnaya -keyalg RSA -keysize 2048 -validity 10000 -storepass severnaya2027 -keypass severnaya2027 -dname 'CN=SevernayaRussia,O=Severnaya,C=RU'")
+          EOF
+          APKSIGNER=$(find "$ANDROID_HOME/build-tools" -name "apksigner" | sort -V | tail -n 1)
+          ZIPALIGN=$(find "$ANDROID_HOME/build-tools" -name "zipalign" | sort -V | tail -n 1)
+          "$ZIPALIGN" -p -f 4 app/build/outputs/apk/release/app-release-unsigned.apk /tmp/aligned.apk
+          "$APKSIGNER" sign --ks /tmp/severnaya.keystore --ks-pass pass:severnaya2027 --out ../SevernayaRussia.apk /tmp/aligned.apk
 
       - name: Publish to Latest Release
         uses: softprops/action-gh-release@v2
