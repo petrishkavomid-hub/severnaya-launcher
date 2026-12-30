@@ -123,20 +123,29 @@
       </div>
       <div class="set-row">
         <span>Версия лаунчера</span>
-        <b>1.0.0</b>
+        <b>1.0.4</b>
       </div>
       <button id="btn-recheck" class="sec-btn">Проверить файлы игры</button>
       <button id="btn-close-set" class="play-btn">Закрыть</button>
     </div>
   </div>
 
-  <!-- Принудительное окно обновления (без кнопки Позже) -->
+  <!-- Принудительное окно обновления (без кнопки Позже, со шкалой 0% -> 100%) -->
   <div id="force-update-modal" class="modal hidden">
     <div class="modal-card update-card">
       <div class="upd-tag">ТРЕБУЕТСЯ ОБНОВЛЕНИЕ</div>
       <h3 id="upd-title">Вышла новая версия</h3>
       <p id="upd-notes">Для продолжения игры обновите лаунчер. Установка пройдёт поверх текущей версии.</p>
-      <a id="btn-force-update" href="#" target="_blank" class="play-btn">ОБНОВИТЬ СЕЙЧАС</a>
+      <div id="upd-progress-box" class="hidden" style="margin:14px 0;">
+        <div style="display:flex;justify-content:space-between;font-size:12px;color:#94a3b8;margin-bottom:6px;">
+          <span id="upd-status-text">Скачивание обновления...</span>
+          <span id="upd-pct">0%</span>
+        </div>
+        <div style="width:100%;height:8px;background:rgba(15,23,42,0.8);border-radius:99px;overflow:hidden;">
+          <div id="upd-fill" style="width:0%;height:100%;background:linear-gradient(90deg,#38bdf8,#2563eb);transition:width 0.15s;"></div>
+        </div>
+      </div>
+      <a id="btn-force-update" href="#" class="play-btn">ОБНОВИТЬ СЕЙЧАС</a>
     </div>
   </div>
 
