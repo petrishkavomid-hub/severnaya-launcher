@@ -44,12 +44,20 @@ jobs:
           cp -r engine_ext/lib/* android/app/src/main/jniLibs/
           if [ -d engine_ext/assets ]; then cp -r engine_ext/assets/* android/app/src/main/assets/ || true; fi
           cp -rn engine_ext/res/* android/app/src/main/res/ || true
-          find android/app/src/main/res -name '*$*' -delete
           find android/app/src/main/res -name 'public.xml' -o -name 'attrs.xml' -delete
           rm -f android/app/src/main/res/drawable/splash.xml
           sed -i "s/dependencies {/dependencies {\n    implementation 'com.google.android.material:material:1.9.0'/g" android/app/build.gradle
           python3 - << 'EOF'
           import glob, os, xml.etree.ElementTree as ET
+          for root_dir, _, files in os.walk("android/app/src/main/res"):
+              for fn in files:
+                  full = os.path.join(root_dir, fn)
+                  if fn.endswith(".xml"):
+                      txt = open(full, "r", encoding="utf-8", errors="ignore").read()
+                      if "$" in txt:
+                          open(full, "w", encoding="utf-8").write(txt.replace("$", "s_"))
+                  if "$" in fn:
+                      os.rename(full, os.path.join(root_dir, fn.replace("$", "s_")))
           for vdir in glob.glob("android/app/src/main/res/values*"):
               seen = set()
               for xf in sorted(glob.glob(os.path.join(vdir, "*.xml"))):
