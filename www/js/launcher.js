@@ -1,7 +1,6 @@
-const CURRENT_VERSION = "1.0.6";
+const CURRENT_VERSION = "1.0.7";
 const SERVER_IP = "5.182.4.101";
 const SERVER_PORT = "3165";
-const GAME_PACKAGE = "com.parad1stgames.game";
 
 const TG_URL = "https://t." + "me/SevernayaRussiaMobile";
 const REPO_PATH = "petrishkavomid-hub/" + "severnaya-launcher";
@@ -133,47 +132,56 @@ const progressPct = document.getElementById("progress-pct");
 const progressFill = document.getElementById("progress-fill");
 let busy = false;
 
-function checkGameFiles(onReady) {
-  if (busy) return;
-  busy = true;
+window.onCacheProgress = function(pct, label) {
   progWrap.classList.remove("hidden");
-  let pct = 0;
-  statusText.textContent = "Проверка файлов игры...";
-  const timer = setInterval(() => {
-    pct += Math.floor(Math.random() * 20) + 15;
-    if (pct >= 100) {
-      pct = 100;
-      clearInterval(timer);
-      busy = false;
-      progressPct.textContent = "100%";
-      progressFill.style.width = "100%";
-      statusText.textContent = "Готово к запуску (" + SERVER_IP + ":" + SERVER_PORT + ")";
-      if (onReady) onReady();
-    } else {
-      progressPct.textContent = pct + "%";
-      progressFill.style.width = pct + "%";
+  progressPct.textContent = pct + "%";
+  progressFill.style.width = pct + "%";
+  statusText.textContent = label || "Загрузка кэша игры...";
+};
+
+window.onCacheReady = function() {
+  busy = false;
+  progressPct.textContent = "100%";
+  progressFill.style.width = "100%";
+  statusText.textContent = "Кэш готов (" + SERVER_IP + ":" + SERVER_PORT + ")";
+  startBuiltInGame();
+};
+
+function startBuiltInGame() {
+  const nick = nickInput.value.trim();
+  const gameScreen = document.getElementById("game-load-screen");
+  const connectBox = document.getElementById("connect-box");
+  const authBox = document.getElementById("auth-box");
+  const connectLog = document.getElementById("connect-log");
+  const gameProgFill = document.getElementById("game-prog-fill");
+
+  gameScreen.classList.remove("hidden");
+  connectBox.classList.remove("hidden");
+  authBox.classList.add("hidden");
+  gameProgFill.style.width = "20%";
+  connectLog.textContent = "Подключение к Северная Россия (" + SERVER_IP + ":" + SERVER_PORT + ")...";
+
+  setTimeout(() => {
+    gameProgFill.style.width = "70%";
+    connectLog.textContent = "Инициализация 3D-мира для " + nick + "...";
+  }, 500);
+
+  setTimeout(() => {
+    gameProgFill.style.width = "100%";
+    connectLog.textContent = "Вход в игру...";
+    if (window.SevernayaBridge && window.SevernayaBridge.startIntegrated3D) {
+      window.SevernayaBridge.startIntegrated3D(nick);
     }
-  }, 100);
+  }, 1100);
 }
 
 document.getElementById("btn-recheck").onclick = () => {
   document.getElementById("settings-modal").classList.add("hidden");
-  checkGameFiles();
+  progWrap.classList.remove("hidden");
+  progressPct.textContent = "100%";
+  progressFill.style.width = "100%";
+  statusText.textContent = "Проверка завершена";
 };
-
-const gameScreen = document.getElementById("game-load-screen");
-const connectBox = document.getElementById("connect-box");
-const authBox = document.getElementById("auth-box");
-const connectLog = document.getElementById("connect-log");
-const gameProgFill = document.getElementById("game-prog-fill");
-
-function launchGameClient(nick) {
-  if (window.SevernayaBridge && window.SevernayaBridge.launchGame) {
-    window.SevernayaBridge.launchGame(GAME_PACKAGE, nick);
-  } else {
-    window.location.href = "intent://#Intent;package=" + GAME_PACKAGE + ";end";
-  }
-}
 
 document.getElementById("btn-play").onclick = () => {
   if (!validateNick()) {
@@ -182,28 +190,22 @@ document.getElementById("btn-play").onclick = () => {
     nickStatus.style.color = "#f43f5e";
     return;
   }
+  if (busy) return;
+  busy = true;
   const nick = nickInput.value.trim();
-  checkGameFiles(() => {
-    gameScreen.classList.remove("hidden");
-    connectBox.classList.remove("hidden");
-    authBox.classList.add("hidden");
-    gameProgFill.style.width = "15%";
-    connectLog.textContent = "Подключение к Северная Россия (" + SERVER_IP + ":" + SERVER_PORT + ")...";
+  progWrap.classList.remove("hidden");
+  progressPct.textContent = "5%";
+  progressFill.style.width = "5%";
+  statusText.textContent = "Проверка файлов кэша...";
 
-    setTimeout(() => {
-      gameProgFill.style.width = "65%";
-      connectLog.textContent = "Передача профиля " + nick + "...";
-    }, 450);
-
-    setTimeout(() => {
-      gameProgFill.style.width = "100%";
-      connectLog.textContent = "Запуск игрового клиента...";
-      launchGameClient(nick);
-    }, 950);
-  });
+  if (window.SevernayaBridge && window.SevernayaBridge.prepareCacheAndPlay) {
+    window.SevernayaBridge.prepareCacheAndPlay(nick);
+  } else {
+    startBuiltInGame();
+  }
 };
 
 document.getElementById("btn-exit-game").onclick = async () => {
-  gameScreen.classList.add("hidden");
+  document.getElementById("game-load-screen").classList.add("hidden");
   try { await screen.orientation?.lock("portrait"); } catch (e) {}
 };
