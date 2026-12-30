@@ -1,4 +1,4 @@
-const CURRENT_VERSION = "1.0.5";
+const CURRENT_VERSION = "1.0.6";
 const SERVER_IP = "5.182.4.101";
 const SERVER_PORT = "3165";
 const GAME_PACKAGE = "com.parad1stgames.game";
